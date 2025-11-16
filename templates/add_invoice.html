@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Invoice</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='add_invoice.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="top-links">
+      <a href="{{ url_for('invoices.view_invoices') }}" class="primary-btn">← Back to Invoices</a>
+    </div>
+
+    <h2>Create Invoice</h2>
+
+    <form method="POST" id="invoiceForm">
+      <!-- Customer selection -->
+      <label>Customer</label>
+      <select name="customer_id" required>
+        <option value="">-- Select customer --</option>
+        {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+
+      <!-- Status -->
+      <label>Status</label>
+      <select name="status">
+        <option value="unpaid">Unpaid</option>
+        <option value="paid">Paid</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+
+      <h3>Items</h3>
+      <table class="items-table" id="itemsTable">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Rows will be added dynamically -->
+        </tbody>
+      </table>
+
+      <div class="controls">
+        <button type="button" id="addRow" class="primary-btn">+ Add Item</button>
+      </div>
+
+      <div class="summary">
+        <div class="label">Grand Total</div>
+        <div id="grandTotal">0.00</div>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="primary-btn">Create Invoice</button>
+        <a href="{{ url_for('invoices.view_invoices') }}" class="cancel-btn">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const PRODUCTS = {
+      {% for p in products %}
+        "{{ p.id }}": {id: "{{ p.id }}", name: "{{ p.name | replace('"','&quot;') }}", price: "{{ '%.2f'|format(p.price) }}"},
+      {% endfor %}
+    };
+
+    function createRow() {
+      const tbody = document.querySelector('#itemsTable tbody');
+      const tr = document.createElement('tr');
+
+      // Product select
+      const prodTd = document.createElement('td');
+      const select = document.createElement('select');
+      select.name = 'product_id[]';
+      select.required = true;
+
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.text = '-- select product --';
+      select.appendChild(emptyOpt);
+
+      for (const id in PRODUCTS) {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.text = PRODUCTS[id].name;
+        select.appendChild(opt);
+      }
+
+      prodTd.appendChild(select);
+
+      // Hidden product_name
+      const pnameInput = document.createElement('input');
+      pnameInput.type = 'hidden';
+      pnameInput.name = 'product_name[]';
+      prodTd.appendChild(pnameInput);
+
+      select.addEventListener('change', (e) => {
+        const pid = e.target.value;
+        if (pid && PRODUCTS[pid]) {
+          pnameInput.value = PRODUCTS[pid].name;
+          priceInput.value = parseFloat(PRODUCTS[pid].price).toFixed(2);
+        } else {
+          pnameInput.value = '';
+          priceInput.value = '0.00';
+        }
+        recalcRow.call(priceInput);
+      });
+
+      // Price input
+      const priceTd = document.createElement('td');
+      const priceInput = document.createElement('input');
+      priceInput.type = 'number';
+      priceInput.name = 'price[]';
+      priceInput.step = '0.01';
+      priceInput.min = '0';
+      priceInput.value = '0.00';
+      priceInput.required = true;
+      priceInput.addEventListener('input', recalcRow);
+      priceTd.appendChild(priceInput);
+
+      // Quantity input
+      const qtyTd = document.createElement('td');
+      const qtyInput = document.createElement('input');
+      qtyInput.type = 'number';
+      qtyInput.name = 'quantity[]';
+      qtyInput.min = '0';
+      qtyInput.value = '1';
+      qtyInput.required = true;
+      qtyInput.addEventListener('input', recalcRow);
+      qtyTd.appendChild(qtyInput);
+
+      // Total
+      const totalTd = document.createElement('td');
+      totalTd.className = 'row-total';
+      totalTd.textContent = '0.00';
+
+      // Actions
+      const actTd = document.createElement('td');
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = 'Remove';
+      delBtn.className = 'delete-btn small';
+      delBtn.addEventListener('click', () => {
+        tr.remove();
+        recalcGrandTotal();
+      });
+      actTd.appendChild(delBtn);
+
+      tr.appendChild(prodTd);
+      tr.appendChild(priceTd);
+      tr.appendChild(qtyTd);
+      tr.appendChild(totalTd);
+      tr.appendChild(actTd);
+
+      tbody.appendChild(tr);
+    }
+
+    function recalcRow() {
+      const tr = this.closest('tr');
+      const price = parseFloat(tr.querySelector('input[name="price[]"]').value || 0);
+      const qty = parseInt(tr.querySelector('input[name="quantity[]"]').value || 0);
+      const total = price * qty;
+      tr.querySelector('.row-total').textContent = total.toFixed(2);
+      recalcGrandTotal();
+    }
+
+    function recalcGrandTotal() {
+      let sum = 0;
+      document.querySelectorAll('.row-total').forEach(td => {
+        sum += parseFloat(td.textContent || 0);
+      });
+      document.getElementById('grandTotal').textContent = sum.toFixed(2);
+    }
+
+    document.getElementById('addRow').addEventListener('click', createRow);
+
+    window.addEventListener('load', () => createRow());
+
+    document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+      // hidden input for grand total
+      const existing = document.querySelector('input[name="grand_total"]');
+      if (existing) existing.remove();
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'grand_total';
+      input.value = document.getElementById('grandTotal').textContent;
+      this.appendChild(input);
+    });
+  </script>
+</body>
+</html>

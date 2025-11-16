@@ -1,0 +1,209 @@
+/* === Global Styling === */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  margin: 0;
+  padding: 40px;
+  color: #111111; /* Jet Black */
+  background-image: url('../static/generated-image.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* === Header === */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+header nav a {
+  text-decoration: none;
+  color: #8e44ad; /* MindTap Purple */
+  font-weight: 600;
+  font-size: 16px;
+  transition: color 0.3s ease;
+}
+
+header nav a:hover {
+  color: #b983d0; /* Light Lavender */
+}
+
+header .logo img {
+  height: 60px;
+}
+
+/* === Center Form Card === */
+main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.form-card {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-radius: 18px;
+  border: 1px solid rgba(185, 131, 208, 0.4);
+  box-shadow: 0 8px 32px 0 rgba(142, 68, 173, 0.37);
+  max-width: 600px;
+  width: 100%;
+  padding: 30px 40px;
+  box-sizing: border-box;
+}
+
+/* === Title === */
+h2 {
+  text-align: center;
+  color: #1E1E1E; /* Charcoal Black */
+  margin-bottom: 25px;
+  font-weight: 700;
+  font-size: 28px;
+}
+
+/* === Form Styling === */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+label {
+  font-weight: 600;
+  color: #111111; /* Jet Black */
+  font-size: 14px;
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+  padding: 12px 14px;
+  border: 1.5px solid #b983d0; /* Lavender Outline */
+  border-radius: 8px;
+  font-size: 15px;
+  color: #111111;
+  background-color: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  resize: vertical;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: #8e44ad; /* MindTap Purple */
+  box-shadow: 0 0 15px rgba(142, 68, 173, 0.6);
+}
+
+/* === Button Group === */
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+/* === Submit Button === */
+.primary-btn {
+  background-color: #8e44ad; /* MindTap Purple */
+  color: #FFFFFF;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 6px 8px rgba(142, 68, 173, 0.35);
+  transition: all 0.3s ease;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.primary-btn:hover {
+  box-shadow: 0 8px 20px rgba(142, 68, 173, 0.6);
+  transform: translateY(-3px);
+  background-color: #a85ee0;
+}
+
+/* === Cancel Button === */
+.cancel-btn {
+  background-color: #9FA4AF; /* Warm Gray */
+  color: #111111;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.cancel-btn:hover {
+  background-color: #D72638; /* Crimson Red */
+  color: #FFFFFF;
+}
+
+/* === Flash Messages === */
+.flash-messages {
+  margin-top: 20px;
+}
+
+.flash {
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.flash.success {
+  background-color: rgba(142, 68, 173, 0.2);
+  color: #8e44ad;
+}
+
+.flash.error {
+  background-color: rgba(215, 38, 56, 0.2);
+  color: #D72638;
+}
+
+/* === Footer === */
+footer {
+  text-align: center;
+  margin-top: 40px;
+  color: #111111;
+  font-size: 14px;
+}
+
+/* === Responsive Design === */
+@media (max-width: 600px) {
+  body {
+    padding: 20px;
+  }
+
+  .form-card {
+    padding: 25px 20px;
+  }
+
+  .button-group {
+    flex-direction: column;
+    justify-content: stretch;
+  }
+
+  .primary-btn, .cancel-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  header {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

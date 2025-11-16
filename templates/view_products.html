@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Products | MindTap Billing</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='view_products.css') }}">
+</head>
+
+<body style="background-image: url('{{ url_for('static', filename='generated-image.png') }}'); background-size: cover; background-position: center;">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+        <img src="{{ url_for('static', filename='MindsTap Solution final 1.png') }}" alt="MindTap Solutions Logo" class="logo">
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="glass-container">
+
+    <!-- Search & Sort -->
+    <div class="search-bar-container">
+      <form method="GET" class="search-sort-form">
+        <input type="text" name="search" placeholder="Search products..." value="{{ search }}">
+        <select name="sort_by">
+          <option value="id" {% if sort_by == 'id' %}selected{% endif %}>Sort by ID</option>
+          <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Sort by Name</option>
+          <option value="category" {% if sort_by == 'category' %}selected{% endif %}>Sort by Category</option>
+          <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Sort by Price</option>
+          <option value="stock" {% if sort_by == 'stock' %}selected{% endif %}>Sort by Stock</option>
+        </select>
+        <button type="submit" class="primary-btn">Apply</button>
+        <a href="{{ url_for('products.add_product') }}" class="add-btn">+ Add Product</a>
+      </form>
+    </div>
+
+    <!-- Product Cards -->
+    <div class="product-list">
+      {% if products %}
+        {% for product in products %}
+        <div class="product-card">
+          <div class="product-info">
+            <h3 class="product-name">{{ product.name }}</h3>
+            <p class="product-category"><strong>Category:</strong> {{ product.category }}</p>
+            <p class="product-price"><strong>Price:</strong> ₹{{ "%.2f"|format(product.price) }}</p>
+            <p class="product-stock"><strong>Stock:</strong> {{ product.stock }}</p>
+            <p class="product-description">{{ product.description }}</p>
+          </div>
+
+          <div class="product-actions">
+            <a href="{{ url_for('products.edit_product', product_id=product.id) }}" class="edit-btn">Edit</a>
+            <a href="{{ url_for('products.delete_product', product_id=product.id) }}"
+               class="delete-btn"
+               onclick="return confirmDelete('{{ product.name }}');">Delete</a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="no-data">No products found.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <p>&copy; 2025 MindTap Solutions | All Rights Reserved.</p>
+  </footer>
+
+  <!-- Toast Message -->
+  {% if message %}
+  <div id="toast" class="toast">{{ message }}</div>
+  {% endif %}
+
+  <!-- Scripts -->
+  <script>
+    function confirmDelete(name) {
+      return confirm(`Are you sure you want to delete "${name}"? This action cannot be undone.`);
+    }
+
+    window.onload = function() {
+      const toast = document.getElementById("toast");
+      if (toast) {
+        setTimeout(() => {
+          toast.classList.add("hide");
+          setTimeout(() => toast.remove(), 500);
+        }, 3000);
+      }
+    };
+  </script>
+
+</body>
+</html>

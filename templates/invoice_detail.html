@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice #{{ invoice.id }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='view_invoices.css') }}">
+  <style>
+    /* Additional invoice-specific styling */
+    .print-btn {
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin: 12px 0 20px 0;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .meta div {
+      font-weight: 600;
+      color: #1E1E1E;
+    }
+
+    .items {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .items th, .items td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #EAEAEA;
+    }
+
+    .items th {
+      background-color: #1E1E1E;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .items tfoot td {
+      padding-top: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .items tfoot td:first-child {
+      text-align: right;
+    }
+
+    .top-links {
+      display: flex;
+      justify-content: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .primary-btn {
+      background-color: #007BFF;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      background-color: #0056b3;
+      transform: translateY(-1px);
+    }
+
+    @media print {
+      .top-links, .print-btn { display: none; }
+      body { padding: 0; }
+      .container { box-shadow: none; border: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-links">
+      <a href="{{ url_for('invoices.view_invoices') }}" class="primary-btn">← Back</a>
+      <button onclick="window.print()" class="primary-btn print-btn">Print</button>
+    </div>
+
+    <h2 style="text-align:center;">Invoice #{{ invoice.id }}</h2>
+
+    <div class="meta">
+      <div><strong>Customer:</strong> {{ invoice.customer_name or '—' }}</div>
+      <div><strong>Date:</strong> {{ invoice.date }}</div>
+      <div><strong>Status:</strong> {{ invoice.status }}</div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td>{{ it.product_name }}</td>
+            <td>{{ it.quantity }}</td>
+            <td>₹{{ "%.2f"|format(it.price) }}</td>
+            <td>₹{{ "%.2f"|format(it.total) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" style="text-align:right;">Grand Total</td>
+          <td>₹{{ "%.2f"|format(invoice.total) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</body>
+</html>

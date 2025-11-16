@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Invoices</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='view_invoices.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="top-links">
+      <a href="{{ url_for('invoices.add_invoice') }}" class="primary-btn">+ New Invoice</a>
+    </div>
+
+    <h2>Invoices</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if invoices %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Products</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+            <tr>
+              <td>{{ inv.id }}</td>
+              <td>{{ inv.customer_name or '—' }}</td>
+              <td>{{ inv.date }}</td>
+              <td>
+                {% for it in inv.line_items %}
+                  {{ it.product_name }} ({{ it.quantity }} x ₹{{ "%.2f"|format(it.price) }})<br>
+                {% endfor %}
+              </td>
+              <td>₹{{ "%.2f"|format(inv.total) }}</td>
+              <td>{{ inv.status }}</td>
+              <td class="actions">
+                <!-- View Invoice Details -->
+                <a href="{{ url_for('invoices.invoice_detail', invoice_id=inv.id) }}" class="edit-btn">View</a>
+
+                <!-- Print Invoice -->
+                <a href="{{ url_for('invoices.invoice_detail', invoice_id=inv.id) }}" target="_blank" 
+                   onclick="window.open(this.href, '_blank'); return false;" class="primary-btn">Print</a>
+
+                <!-- Delete Invoice -->
+                <a href="{{ url_for('invoices.delete_invoice', invoice_id=inv.id) }}" class="delete-btn"
+                   onclick="return confirm('Delete invoice #{{ inv.id }}?');">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="no-data">No invoices yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Billing Dashboard - MindTap Solutions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="glow"></div>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <img src="{{ url_for('static', filename='MindsTap Solution final 1.png') }}" alt="MindTap Solutions Logo" class="logo">
+    </header>
+
+    <div class="container">
+        <h2>Billing Software Dashboard</h2>
+
+        <!-- Stats Cards (name + number only) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Customers</div>
+                <div class="stat-number" data-target="{{ total_customers }}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Products</div>
+                <div class="stat-number" data-target="{{ total_products }}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Invoices</div>
+                <div class="stat-number" data-target="{{ total_invoices }}">0</div>
+            </div>
+        </div>
+
+        <!-- Action Buttons (icon + title) -->
+        <div class="grid">
+            <a href="{{ url_for('customers.view_customers') }}" class="card">
+                <div class="card-icon">👤</div>
+                <div class="card-title">Customers</div>
+            </a>
+            <a href="{{ url_for('products.view_products') }}" class="card">
+                <div class="card-icon">📦</div>
+                <div class="card-title">Products</div>
+            </a>
+            <a href="{{ url_for('invoices.view_invoices') }}" class="card">
+                <div class="card-icon">🧾</div>
+                <div class="card-title">Invoices</div>
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-line"></div>
+            <div class="footer-content">
+                <div class="footer-item"><span class="footer-icon">📍</span> MindTap Solutions, Office Premises, Shalimar, Nashik, Maharashtra 422001, IN</div>
+                <div class="footer-item"><span class="footer-icon">📍</span> 100 Business Park Ln, Milton, Delaware, 19968 USA</div>
+                <div class="footer-item"><span class="footer-icon">📞</span> +91 832-909-4388</div>
+                <div class="footer-item"><span class="footer-icon">📞</span> +1 501-500-8595</div>
+                <div class="footer-item"><span class="footer-icon">✉️</span> info@mindtap.net.in</div>
+            </div>
+            <p>© 2025 MindTap Solutions | All Rights Reserved | Designed with ❤️ using modern industry standards</p>
+        </footer>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const counters = document.querySelectorAll('.stat-number');
+
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const duration = 1500;
+            let start = 0;
+            const stepTime = Math.abs(Math.floor(duration / target)) || 1;
+
+            const counterStep = setInterval(() => {
+                start += 1;
+                counter.textContent = start;
+                if (start >= target) clearInterval(counterStep);
+            }, stepTime);
+        });
+    });
+    </script>
+</body>
+</html>

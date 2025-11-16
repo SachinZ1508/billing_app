@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ action }} Product</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='add_products.css') }}">
+</head>
+<body>
+  <!-- 🔝 Header -->
+  <header>
+    <nav>
+      <a href="{{ url_for('index') }}">Dashboard</a>
+    </nav>
+    <div class="logo">
+      <img src="{{ url_for('static', filename='MindTap Solution final 1.png') }}" alt="MindTap Logo">
+    </div>
+  </header>
+
+  <!-- 🧾 Centered Glass Card Form -->
+  <main>
+    <div class="form-card">
+      <h2>{{ action }} Product</h2>
+
+      <form method="POST">
+        <label for="name">Product Name</label>
+        <input type="text" id="name" name="name" value="{{ product.name if product else '' }}" required>
+
+        <label for="category">Category</label>
+        <input type="text" id="category" name="category" value="{{ product.category if product else '' }}">
+
+        <label for="price">Price</label>
+        <input type="number" step="0.01" id="price" name="price" value="{{ product.price if product else '' }}" required>
+
+        <label for="stock">Stock Quantity</label>
+        <input type="number" id="stock" name="stock" value="{{ product.stock if product else 0 }}" required>
+
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description" value="{{ product.description if product else '' }}">
+
+        <div class="button-group">
+          <button type="submit" class="primary-btn">{{ action }} Product</button>
+          <a href="{{ url_for('products.view_products') }}" class="cancel-btn">Cancel</a>
+        </div>
+      </form>
+
+      <!-- 💬 Flash Message Display -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-messages">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </main>
+
+  <!-- 🔻 Footer -->
+  <footer>
+    &copy; 2025 MindTap Solution | All Rights Reserved
+  </footer>
+</body>
+</html>
